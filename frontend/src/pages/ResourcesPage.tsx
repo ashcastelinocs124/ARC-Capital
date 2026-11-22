@@ -20,6 +20,8 @@ const BOOK = {
 type Deck = { title: string; date: string; slides: number; blurb: string; pdf: string; video?: string }; // video: the talk (Substack post or YouTube)
 const GROUPS: { name: string; sub: string; color: string; decks: Deck[] }[] = [
   { name: "AI models", sub: "the labs, the models and how AI gets used and paid for", color: C.ai, decks: [
+    { title: "Open models after the distillation crackdown", date: "Nov 20, 2026", slides: 37, pdf: `${SITE}open-models-distillation-crackdown.pdf`,
+      blurb: "Labs cut off distillation: Anthropic's harvest down 90–99%, open models' gap widened as the benchmark changed, the US–China gap back to 12.8 points, and why Gemini may be the next teacher." },
     { title: "Anthropic's S-1: the IPO teardown", date: "Nov 10, 2026", slides: 86, pdf: `${SITE}anthropic-s1-ipo-teardown.pdf`,
       video: "https://www.youtube.com/watch?v=Mpze8dW0fSo",
       blurb: "Anthropic's IPO at $70–$78 a share: $33.2B of revenue in nine months, a $104B loss that is mostly accounting, an $895B compute bill and founder control." },
