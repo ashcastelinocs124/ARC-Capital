@@ -9,7 +9,7 @@ from datetime import date
 
 import pandas as pd
 
-from castelino.agents.update.charts import is_rate
+from castelino.agents.update.charts import is_level
 from castelino.agents.update.facts import facts_from_search
 from castelino.agents.update.models import Fact, Point, SeriesRef
 from castelino.agents.weekly.board import Board
@@ -92,7 +92,7 @@ def series_fact(fid: str, s: pd.Series, *, provider: str, sid: str, title: str, 
     w0 = float(week.iloc[0])
     hi, lo = float(s.max()), float(s.min())
     head = f"{sid}: {v0:,.2f} on {s.index[0]:%Y-%m-%d} → {v1:,.2f} on {s.index[-1]:%Y-%m-%d}"
-    if provider == "fred" and is_rate(sid):
+    if is_level(provider, sid):
         chg, wk = round((v1 - v0) * 100), round((v1 - w0) * 100)
         moves = f"change {chg:+d}bp; last week {wk:+d}bp"
     else:

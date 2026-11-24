@@ -15,7 +15,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from castelino.agents.update.background import _streak
-from castelino.agents.update.charts import GREEN, INK, INK2, SLATE, _render, default_fetch, is_rate
+from castelino.agents.update.charts import GREEN, INK, INK2, SLATE, _render, default_fetch, is_level
 from castelino.agents.update.models import Exhibit, Fact, Finding, ItemExhibit, MorningNote
 from castelino.agents.weekly.charts import (
     RED,
@@ -157,7 +157,7 @@ def draw_pick(
     if ex.kind == "compare":
         facts = [by[i] for i in ex.fact_ids]
         df = compare_frame(facts, ex.window_days, series)
-        rebased = not all(f.series.provider == "fred" and is_rate(f.series.id) for f in facts)
+        rebased = not all(is_level(f.series.provider, f.series.id) for f in facts)
         draw, sub = _compare(df, rebased)
         sub = f"{sub} · {window_label(ex.window_days)}"
         kw = {}

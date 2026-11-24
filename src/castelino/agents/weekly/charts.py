@@ -23,7 +23,7 @@ from castelino.agents.update.charts import (
     _logo,
     _render,
     default_fetch,
-    is_rate,
+    is_level,
 )
 from castelino.agents.update.models import Fact
 from castelino.agents.weekly.models import ExhibitPick, WeeklyExhibit, WeeklyReport
@@ -61,7 +61,7 @@ def default_series(ref, window_days: int) -> pd.Series:
 
 def compare_frame(facts: list[Fact], window_days: int, series=default_series) -> pd.DataFrame:
     """Aligned columns per fact; prices rebased to 100 at the first common date, FRED rates
-    kept as levels (all rates) so a yield chart reads in %."""
+    kept as levels (all rates, Yahoo's yields too) so a yield chart reads in %."""
     names = [f.series.label or f.series.id for f in facts]
     if len(set(names)) < len(names):  # duplicate labels would overwrite each other's column
         names = [f.series.id for f in facts]
@@ -71,7 +71,7 @@ def compare_frame(facts: list[Fact], window_days: int, series=default_series) ->
     df = df.dropna()
     if len(df) < 2:
         raise ValueError("compare: series don't overlap")
-    if all(f.series.provider == "fred" and is_rate(f.series.id) for f in facts):
+    if all(is_level(f.series.provider, f.series.id) for f in facts):
         return df
     return df / df.iloc[0] * 100
 
@@ -241,7 +241,7 @@ def _compare(df: pd.DataFrame, rebased: bool):
         for i, col in enumerate(df.columns):
             ax.plot(x, df[col], color=COMPARE[i % 4], lw=2, label=col)
             ax.annotate(
-                f"{df[col].iloc[-1]:,.1f}",
+                f"{df[col].iloc[-1]:,.1f}" if rebased else f"{df[col].iloc[-1]:.2f}%",
                 (x[-1], df[col].iloc[-1]),
                 xytext=(4, 0),
                 textcoords="offset points",
@@ -260,9 +260,12 @@ def _compare(df: pd.DataFrame, rebased: bool):
         ax.legend(fontsize=8, frameon=False, loc="upper left")
 
     last = df.iloc[-1]
-    lead = last.idxmax()
-    sub = f"{lead} leads, {last[lead]:,.1f}" + (" (start = 100)" if rebased else "%")
-    return draw, sub
+    if rebased:
+        lead = last.idxmax()
+        return draw, f"{lead} leads, {last[lead]:,.1f} (start = 100)"
+    moves = (last - df.iloc[0]) * 100  # rates: the window's biggest move, in bp
+    big = moves.abs().idxmax()
+    return draw, f"{big} {'fell' if moves[big] < 0 else 'rose'} most, {moves[big]:+.0f}bp"
 
 
 def _data_line(facts: list[Fact]) -> str:
@@ -322,9 +325,7 @@ def make_weekly_exhibits(
                     if not 2 <= len(cited) <= 4 or any(f.series is None for f in cited):
                         raise ValueError("compare needs 2-4 series")
                     df = compare_frame(cited, pick.window_days, series)
-                    rebased = not all(
-                        f.series.provider == "fred" and is_rate(f.series.id) for f in cited
-                    )
+                    rebased = not all(is_level(f.series.provider, f.series.id) for f in cited)
                     draw, sub = _compare(df, rebased)
                     sub = f"{sub} · {window_label(pick.window_days)}"
                     _frame(n, title, sub, _data_line(cited), path, draw, kicker=kicker)

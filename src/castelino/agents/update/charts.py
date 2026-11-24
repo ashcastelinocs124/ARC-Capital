@@ -36,6 +36,16 @@ def is_rate(series_id: str) -> bool:
     return series_id.startswith(RATE_PREFIXES)
 
 
+YAHOO_YIELDS = ("^IRX", "^FVX", "^TNX", "^TYX")  # Yahoo's Treasury yields, quoted in %
+
+
+def is_level(provider: str, series_id: str) -> bool:
+    """A rate in %: charted as a level and moved in bp, never rebased or moved in % like a price."""
+    if provider == "fred":
+        return is_rate(series_id)
+    return provider == "yahoo" and series_id in YAHOO_YIELDS
+
+
 def default_fetch(ref: SeriesRef, window_days: int | None = None) -> list[tuple[str, float]]:
     """Last WINDOW observations (Morning Note), or every observation in the last `window_days`."""
     if ref.provider == "polymarket":

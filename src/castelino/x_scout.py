@@ -70,7 +70,7 @@ from castelino.agents.chart_desk import (
     _draw_cited,
     _search,
 )
-from castelino.agents.update.charts import is_rate
+from castelino.agents.update.charts import is_level
 from castelino.agents.update.facts import _NUM, facts_from_search, numbers_in
 from castelino.agents.update.fsio import atomic_write_text
 from castelino.agents.update.guard import _FIG, _supported, unsupported
@@ -492,7 +492,7 @@ def chart_numbers(
         below = round((last / high - 1) * 100, 1)
         line = f"{f.series.label}: {f.text}; {abs(below):.1f}% below its window high"
         nums |= {*f.numbers, below}
-        if not (f.series.provider == "fred" and is_rate(f.series.id)):
+        if not is_level(f.series.provider, f.series.id):
             rebased = round(last / first * 100, 1)
             line += f"; {rebased:.1f} rebased to 100 at the start"
             nums.add(rebased)

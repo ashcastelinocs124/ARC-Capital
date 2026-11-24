@@ -27,7 +27,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from castelino.agents.update.charts import is_rate
+from castelino.agents.update.charts import is_level
 from castelino.agents.update.collector import PLAIN_NAMES
 from castelino.agents.update.guard import _FIG
 from castelino.agents.update.models import Fact, Finding, Point, SeriesRef
@@ -294,7 +294,7 @@ def daily_fact(fid: str, ref: SeriesRef, raw: pd.Series, day: date) -> Fact:
     if len(s) < 25:
         raise ValueError(f"only {len(s)} observations")
     last, end = float(s.iloc[-1]), s.index[-1]
-    rate = is_rate(ref.id)
+    rate = is_level(ref.provider, ref.id)
     unit = "bp" if rate else "%"
 
     def chg(n: int) -> float | None:

@@ -156,7 +156,7 @@ def test_compare_rebases_price_series_and_keeps_rate_levels(tmp_path):
 
     def series(ref, window_days):
         idx = pd.bdate_range(end="2026-10-09", periods=30)
-        base = {"^SOX": 100.0, "^GSPC": 50.0, "DGS10": 4.0, "DGS2": 3.5}[ref.id]
+        base = {"^SOX": 100.0, "^GSPC": 50.0, "DGS10": 4.0, "DGS2": 3.5, "^TYX": 5.4}[ref.id]
         return pd.Series([base * (1 + i / 100) for i in range(30)], index=idx)
 
     sox = f("A1")
@@ -171,6 +171,11 @@ def test_compare_rebases_price_series_and_keeps_rate_levels(tmp_path):
     d2.series.id = "DGS2"
     levels = wc.compare_frame([d10, d2], 90, series)
     assert abs(levels.iloc[0, 0] - 4.0) < 1e-9  # yields stay in % levels
+    tyx = f("B3")
+    tyx.series.provider, tyx.series.id = "yahoo", "^TYX"  # Yahoo's 30-year yield is a rate too
+    assert abs(wc.compare_frame([d10, tyx], 90, series).iloc[0, 1] - 5.4) < 1e-9
+    _, sub = wc._compare(levels, rebased=False)  # a rate chart names its biggest move in bp
+    assert sub == "DGS10 rose most, +116bp"
     out = make_weekly_exhibits(
         one_section_report([pick("compare", ["A1", "A2"], title="Chips vs market")], ["A1", "A2"]),
         [sox, spx],

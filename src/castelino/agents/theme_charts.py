@@ -21,7 +21,7 @@ from matplotlib.collections import LineCollection
 from matplotlib.colors import LinearSegmentedColormap
 from matplotlib.lines import Line2D
 
-from castelino.agents.update.charts import GREEN, INK, INK2, SLATE, is_rate
+from castelino.agents.update.charts import GREEN, INK, INK2, SLATE, is_level
 from castelino.agents.update.collector import BARS
 from castelino.agents.update.models import Fact
 from castelino.agents.weekly.charts import RED, window_label
@@ -46,7 +46,7 @@ def form_errors(ch, by: dict[str, Fact]) -> list[str]:
 
 
 def _rate(f: Fact) -> bool:
-    return f.series.provider == "fred" and is_rate(f.series.id)
+    return is_level(f.series.provider, f.series.id)
 
 
 def _daily(f: Fact, series, days: int) -> pd.Series:
