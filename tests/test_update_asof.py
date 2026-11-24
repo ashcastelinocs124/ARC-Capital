@@ -94,8 +94,12 @@ def test_polymarket_moves_are_computed_from_history_up_to_the_day():
 def test_chart_fetch_asof_ends_on_the_day(monkeypatch):
     s = pd.Series(range(20), index=pd.date_range("2026-09-20", periods=20, freq="D"), dtype=float)
     monkeypatch.setattr(asof, "_close", lambda ref: s)
-    pts = asof.chart_fetch(SeriesRef(kind="daily", provider="yahoo", id="SPY", label="SPY"), DAY)
+    ref = SeriesRef(kind="daily", provider="yahoo", id="SPY", label="SPY")
+    pts = asof.chart_fetch(ref, DAY)
     assert len(pts) == 7 and pts[-1][0] == "Oct 03"
+    pts = asof.chart_fetch(ref, DAY, 10)  # a chart pick's window also ends on the day
+    assert len(pts) == 11 and pts[0][0] == "Sep 23" and pts[-1][0] == "Oct 03"
+    assert asof.chart_series(ref, 10, DAY).index[-1] == pd.Timestamp(DAY)
 
 
 def test_news_search_names_the_past_day_and_forbids_later_items():

@@ -68,8 +68,11 @@ def _close(ref: SeriesRef) -> pd.Series:
     return fn(ref.id).dropna()
 
 
-def chart_fetch(ref: SeriesRef, day: date) -> list[tuple[str, float]]:
-    """charts.make_exhibits fetch= for a past day: the last 7 observations up to that day."""
+def chart_fetch(
+    ref: SeriesRef, day: date, window_days: int | None = None
+) -> list[tuple[str, float]]:
+    """charts.default_fetch for a past day: the last 7 observations up to that day, or every
+    observation in the `window_days` before it."""
     if ref.provider == "polymarket":
         from castelino.agents.update.sources import polymarket
 
@@ -78,5 +81,14 @@ def chart_fetch(ref: SeriesRef, day: date) -> list[tuple[str, float]]:
         for t, p in polymarket.price_history(ref.id, start=end - 10 * 86400, end=end):
             by_day[datetime.fromtimestamp(t, UTC).strftime("%b %d")] = p * 100
         return list(by_day.items())[-WINDOW:]
-    s = truncate(_close(ref), day).tail(WINDOW)
-    return [(pd.Timestamp(i).strftime("%b %d"), float(v)) for i, v in s.items()]
+    if window_days is None:
+        s, fmt = truncate(_close(ref), day).tail(WINDOW), "%b %d"
+    else:
+        s, fmt = chart_series(ref, window_days, day), "%b %d" if window_days <= 120 else "%b %Y"
+    return [(pd.Timestamp(i).strftime(fmt), float(v)) for i, v in s.items()]
+
+
+def chart_series(ref: SeriesRef, window_days: int, day: date) -> pd.Series:
+    """weekly.charts.default_series for a past day: the series over the window ending that day."""
+    s = truncate(_close(ref), day)
+    return s[s.index >= s.index[-1] - pd.Timedelta(days=window_days)]

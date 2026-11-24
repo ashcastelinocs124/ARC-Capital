@@ -19,7 +19,7 @@ from datetime import date
 from functools import partial
 from pathlib import Path
 
-from castelino.agents.update import ai, alt, asof, charts, editor, macro, news, orchestrator
+from castelino.agents.update import ai, alt, asof, editor, exhibits, macro, news, orchestrator
 from castelino.agents.update.memory import MemoryStore
 from castelino.agents.update.runner import UpdateRunner, read_status
 from castelino.config import get_settings
@@ -72,8 +72,13 @@ def main() -> int:
                 "ai": partial(ai.run, day=day),
             },
             editor_fn=editor.write_note,
-            chart_fn=lambda fs, out, d=day: charts.make_exhibits(
-                fs, out, fetch=lambda ref: asof.chart_fetch(ref, d)
+            chart_fn=lambda note, fs, facts, out, d=day: exhibits.make_note_exhibits(
+                note,
+                fs,
+                facts,
+                out,
+                fetch=lambda ref, w=None: asof.chart_fetch(ref, d, w),
+                series=lambda ref, w: asof.chart_series(ref, w, d),
             ),
             today_fn=lambda d=day: d,
         )
