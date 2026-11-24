@@ -93,8 +93,16 @@ STYLES = {
     "illustration": "Bold editorial magazine-cover illustration: flat colour shapes, clean confident "
     "lines on a light cream background, a cheerful palette of navy, sky blue, amber and teal, subtle "
     "paper grain.",
-    "painterly": "Detailed painterly anime-style illustration at dusk: a skyline of famous cities glowing "
-    "with lights, warm gold and electric-blue accents, clean ink lines, many small lively figures.",
+    # after the Money for Machines cover (frontend/public/thumbs/money-for-machines.jpg; user ask
+    # 2026-11-22: dusk alone drew orange-sunset cartoons full of signs; the setting is invented per
+    # story, because a fixed globe-and-skylines made every cover look the same)
+    "painterly": "Detailed painterly anime-style fantasy illustration at night, like an epic film "
+    "poster, electric blue lights with warm gold glows under a deep-blue starry sky; clean ink "
+    "lines, rich detail, cinematic depth. Invent a fresh, imaginative setting that fits this story "
+    "(a floating harbour, a mountain observatory, a canyon of servers, a sky railway, a vast "
+    "library, or anything else), not a globe with city skylines. Many small people and sleek white "
+    "robots work in it, and streams of glowing gold light carry the story between them. Tell the "
+    "story with objects and light, not signs.",
     "poster": "1930s art deco travel-poster lithograph: strong geometry, sunlit sunburst rays, "
     "screen-printed texture, a bright palette of sky blue, gold, cream and navy.",
     "papercut": "Layered paper-cut diorama photographed in a studio: cut card in cream, sky blue, "
@@ -105,10 +113,14 @@ STYLE = """A 16:9 cover image for a financial markets newsletter. {style} The mo
 upbeat and a little funny: no fire, smoke, storm clouds or gloom.
 The idea: {concept}. {scene}
 {people} No other recognisable real person appears: never draw Jerome Powell or anyone who looks
-like him, as he is no longer Fed chair (Kevin Warsh is). Add no other people; if the idea needs a
+like him, as he is no longer Fed chair (Kevin Warsh is).{jensen} Add no other people; if the idea needs a
 crowd, it is small generic figures. Large gold serif capital letters across the lower third read
 "{title}", spelled exactly, with a thin gold rule beneath. No other words except short labels,
 logos and nameplates, and no numbers, prices or percentages anywhere in the image."""
+
+# 4 of the first 7 painterly covers showing NVIDIA drew an unnamed Huang look-alike (2026-11-22)
+JENSEN = """ Never draw Jensen Huang or anyone who looks like him: he has stepped down as NVIDIA's
+CEO."""
 
 PEOPLE = """In the foreground, large at one side and in sharp focus, {who}: recognisable likenesses
 in their public roles and usual clothes, expressive and confident, in on the joke, dignified, never a
@@ -156,6 +168,7 @@ def prompt(brief: CoverBrief, text: str, *, people: bool = True, style: str = "p
         concept=concept,
         scene=f"In the background: {'; '.join(brief.scene[:3])}." if brief.scene else "",
         people=PEOPLE.format(who=who) if named else GENERIC,
+        jensen="" if any("Huang" in p.name for p in named) else JENSEN,  # unless the post is his
         title=title,
     )
 

@@ -79,6 +79,14 @@ def test_prompt_never_draws_jerome_powell_as_fed_chair():
     ):
         assert "never draw Jerome Powell" in text and "Kevin Warsh" in text
         assert "No other recognisable real person" in text
+        assert "Never draw Jensen Huang" in text
+
+
+def test_prompt_draws_jensen_huang_only_when_the_post_names_him():
+    huang = cover.Person(name="Jensen Huang", role="founder", org="NVIDIA", look="leather jacket")
+    brief = cover.CoverBrief(title="After Jensen", concept="a farewell", people=[huang], scene=[])
+    assert "Never draw Jensen Huang" not in cover.prompt(brief, "Jensen Huang stepped down")
+    assert "Never draw Jensen Huang" in cover.prompt(brief, "Chip stocks fell")  # not tied
 
 
 def test_cached_cover_is_reused_and_a_failure_returns_none(tmp_path, monkeypatch):
