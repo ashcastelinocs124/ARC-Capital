@@ -43,6 +43,9 @@ const GROUPS: { name: string; sub: string; color: string; decks: Deck[] }[] = [
       blurb: "Google's Project Suncatcher, and the five engineering problems between a design paper and an orbital AI cluster." },
   ] },
   { name: "Macro", sub: "elections, policy and where capital goes", color: C.inflation, decks: [
+    { title: "The Long-Term Macro Portfolio", date: "Dec 7, 2026", slides: 80, pdf: `${SITE}long-term-macro-portfolio.pdf`,
+      video: "https://www.youtube.com/watch?v=xsYkatWF10U",
+      blurb: "Six themes to own for 5–10 years (AI 30%, energy and nuclear 20%, aging populations 15%, defense and space 15%, India and Vietnam 10%, gold and silver 10%) and why long bonds stopped hedging." },
     { title: "How we got to the AI trade", date: "Nov 11, 2026", slides: 116, pdf: `${SITE}how-we-got-to-the-ai-trade.pdf`,
       video: "https://archresearch.substack.com/p/special-topic-6-how-we-got-to-the",
       blurb: "Eight chapters from ChatGPT in late 2022 to the November 2026 selloff: Nvidia's run, power and TSMC, the memory squeeze, DeepSeek, circular deals and the IPOs." },
@@ -136,7 +139,7 @@ function Viewer({ deck, onClose }: { deck: Deck | null; onClose: () => void }) {
             </div>
             <DownloadButton deck={deck} className={PRIMARY} label="Download PDF" />
             <a href={deck.pdf} {...out} className={SECONDARY}>
-              Open in new tab <ArrowUpRight className="h-3.5 w-3.5" />
+              Open in new tab <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5" />
             </a>
             <button onClick={() => ref.current?.close()} aria-label="Close" className="rounded-full p-1.5 text-text-2 hover:text-text">
               <X className="h-5 w-5" />
@@ -174,10 +177,10 @@ export default function ResourcesPage() {
           </p>
           <div className="mt-5 flex flex-wrap gap-2.5">
             <a href={BOOK.url} {...out} className="inline-flex items-center gap-1 rounded-full bg-accent px-[18px] py-2 text-[13.5px] font-semibold text-on-accent hover:bg-accent-hover">
-              Read the book <ArrowUpRight className="h-3.5 w-3.5" />
+              Read the book <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5" />
             </a>
             <a href={BOOK.source} {...out} className="inline-flex items-center gap-1 rounded-full border border-border-strong px-[18px] py-2 text-[13.5px] font-semibold text-text hover:border-text">
-              Source on GitHub <ArrowUpRight className="h-3.5 w-3.5" />
+              Source on GitHub <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5" />
             </a>
           </div>
         </div>
@@ -222,8 +225,8 @@ export default function ResourcesPage() {
                   </button>
                   <DownloadButton deck={d} className={SECONDARY} label="Download" />
                   {d.video && (
-                    <a href={d.video} {...out} className={SECONDARY} aria-label={`Watch the talk: ${d.title} (opens ${d.video.includes("youtube.com") ? "YouTube" : "Substack"})`}>
-                      Watch <ArrowUpRight className="h-3.5 w-3.5" />
+                    <a href={d.video} {...out} className={SECONDARY} aria-label={`Watch the talk: ${d.title} (opens ${d.video.includes("youtube.com") ? "YouTube" : "Substack"} in a new tab)`}>
+                      Watch <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5" />
                     </a>
                   )}
                 </div>
